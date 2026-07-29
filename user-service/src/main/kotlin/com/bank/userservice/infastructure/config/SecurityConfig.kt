@@ -34,8 +34,7 @@ class SecurityConfig(
             .authorizeHttpRequests { auth ->
                 auth
                     .requestMatchers(
-                        "/api/v1/users/register",
-                        "/api/v1/users/login",
+                        "/api/v1/auth/**",
 
                         "/health/check",
                         "/v3/api-docs",
