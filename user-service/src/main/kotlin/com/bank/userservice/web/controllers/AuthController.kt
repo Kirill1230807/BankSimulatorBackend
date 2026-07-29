@@ -3,6 +3,7 @@ package com.bank.userservice.web.controllers
 import com.bank.userservice.api.dto.AuthResponse
 import com.bank.userservice.api.dto.UserLoginRequest
 import com.bank.userservice.api.dto.UserRegistrationRequest
+import com.bank.userservice.api.dto.UserRegistrationResponse
 import com.bank.userservice.core.service.AuthService
 import com.bank.userservice.core.service.RegistrationService
 import io.swagger.v3.oas.annotations.Operation
@@ -17,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @Tag(name = "User Service API", description = "Управління користувачами")
-@RequestMapping("/api/v1/users")
-class UserController(
+@RequestMapping("/api/v1/auth")
+class AuthController(
     private val registrationService: RegistrationService,
     private val authService: AuthService
 ) {
@@ -28,13 +29,9 @@ class UserController(
         description = "Реєструє користувача в системі, робить запис у базу даних."
     )
     @PostMapping("/register")
-    fun register(@Valid @RequestBody request: UserRegistrationRequest): ResponseEntity<String> {
-
-        registrationService.registerUser(request)
-
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body("Користувач успішно зареєстрований")
+    fun register(@Valid @RequestBody request: UserRegistrationRequest): ResponseEntity<UserRegistrationResponse> {
+        val registration = registrationService.registerUser(request)
+        return ResponseEntity.status(HttpStatus.CREATED).body(registration)
     }
 
     @Operation(
@@ -43,9 +40,7 @@ class UserController(
     )
     @PostMapping("/login")
     fun login(@Valid @RequestBody request: UserLoginRequest): ResponseEntity<AuthResponse> {
-
         val result = authService.login(request)
-
         return ResponseEntity.ok(result)
     }
 }

@@ -1,6 +1,7 @@
 package com.bank.userservice.core.service
 
 import com.bank.userservice.api.dto.UserRegistrationRequest
+import com.bank.userservice.api.dto.UserRegistrationResponse
 import com.bank.userservice.core.domain.User
 import com.bank.userservice.infastructure.entity.toEntity
 import com.bank.userservice.infastructure.repository.UserRepository
@@ -16,9 +17,9 @@ class RegistrationService(
 ) {
 
     @Transactional
-    fun registerUser(request: UserRegistrationRequest) {
+    fun registerUser(request: UserRegistrationRequest): UserRegistrationResponse {
         if (userRepository.existsByEmail(request.email)) {
-            throw IllegalArgumentException("Користувач з таким email вже існує")
+            throw IllegalArgumentException("Користувач з email ${request.email} вже існує")
         }
 
         val newUser = User(
@@ -33,5 +34,15 @@ class RegistrationService(
         val passwordHash = passwordEncoder.encode(request.password)
         val userEntity = newUser.toEntity(passwordHash)
         userRepository.save(userEntity)
+
+        return UserRegistrationResponse(
+            id = userEntity.id.toString(),
+            firstName = userEntity.firstName,
+            lastName = userEntity.lastName,
+            email = userEntity.email,
+            phoneNumber = userEntity.phoneNumber,
+            birthday = userEntity.birthday.toString(),
+            createdAt = userEntity.createdAt.toString()
+        )
     }
 }
